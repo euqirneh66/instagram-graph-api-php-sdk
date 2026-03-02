@@ -1,6 +1,7 @@
 import { Instagram } from '../Instagram';
 import { Fields } from '../Request/Fields';
 import { Params } from '../Request/Params';
+import { InstagramConfig, ApiResponse } from '../Types';
 
 /**
  * User
@@ -39,7 +40,7 @@ export class User extends Instagram {
      *
      * @param config for the class.
      */
-    constructor(config: any) {
+    constructor(config: InstagramConfig) {
         // call parent for setup
         super(config);
 
@@ -53,14 +54,14 @@ export class User extends Instagram {
      * @param params params for the GET request.
      * @returns Instagram response.
      */
-    public async getSelf(params: any = null): Promise<any> {
+    public async getSelf<T = any>(params: any = null): Promise<ApiResponse<T>> {
         const getParams = {
             endpoint: '/' + this.userId,
             params: params || Params.getFieldsParam(this.fields)
         };
 
         // ig get request
-        return this.get(getParams);
+        return this.get<T>(getParams);
     }
 
     /**
@@ -69,14 +70,14 @@ export class User extends Instagram {
      * @param params params for the GET request.
      * @returns Instagram response.
      */
-    public async getUserPages(params: any = {}): Promise<any> {
+    public async getUserPages<T = any>(params: any = {}): Promise<ApiResponse<T>> {
         const getParams = {
             endpoint: '/' + User.ENDPOINT,
             params: params
         };
 
         // ig get request
-        const response = await this.get(getParams);
+        const response = await this.get<T>(getParams);
 
         // calculate the next link for paging
         this.calcLinkFromCursor(Params.AFTER, response, getParams.endpoint, params);

@@ -10,8 +10,5 @@
     "forceConsistentCasingInFileNames": true,
     "declaration": true
   },
-  "files": [
-    "ts/index.ts",
-    "test_import.ts"
-  ]
+  "include": ["ts/**/*"]
 }

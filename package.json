@@ -1,7 +1,7 @@
 {
   "devDependencies": {
-    "@types/axios": "^0.9.36",
-    "@types/node": "^25.3.3",
+    "@types/axios": "^0.14.4",
+    "@types/node": "^20.19.35",
     "typescript": "^5.9.3"
   },
   "dependencies": {

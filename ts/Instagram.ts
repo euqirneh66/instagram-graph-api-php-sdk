@@ -2,6 +2,7 @@ import { Request } from './Request/Request';
 import { HttpClient } from './Request/HttpClient';
 import { Params } from './Request/Params';
 import { Fields } from './Request/Fields';
+import { InstagramConfig, ApiResponse } from './Types';
 
 /**
  * Instagram
@@ -49,7 +50,7 @@ export class Instagram {
      *
      * @param config for the class.
      */
-    constructor(config: any) {
+    constructor(config: InstagramConfig) {
         // set our access token
         this.setAccessToken(config.access_token || '');
 
@@ -66,12 +67,12 @@ export class Instagram {
      * @param params params for the GET request.
      * @returns Instagram response.
      */
-    public async get(params: any): Promise<any> {
+    public async get<T = any>(params: any): Promise<ApiResponse<T>> {
         // check for params
         const endpointParams = params.params || {};
 
         // perform GET request
-        return this.sendRequest(Request.METHOD_GET, params.endpoint, endpointParams);
+        return this.sendRequest<T>(Request.METHOD_GET, params.endpoint, endpointParams);
     }
 
     /**
@@ -80,12 +81,12 @@ export class Instagram {
      * @param params params for the POST request.
      * @returns Instagram response.
      */
-    public async post(params: any): Promise<any> {
+    public async post<T = any>(params: any): Promise<ApiResponse<T>> {
         // check for params
         const endpointParams = params.params || {};
 
         // perform POST request
-        return this.sendRequest(Request.METHOD_POST, params.endpoint, endpointParams);
+        return this.sendRequest<T>(Request.METHOD_POST, params.endpoint, endpointParams);
     }
 
     /**
@@ -94,12 +95,12 @@ export class Instagram {
      * @param params params for the DELETE request.
      * @returns Instagram response.
      */
-    public async delete(params: any): Promise<any> {
+    public async delete<T = any>(params: any): Promise<ApiResponse<T>> {
         // check for params
         const endpointParams = params.params || {};
 
         // perform DELETE request
-        return this.sendRequest(Request.METHOD_DELETE, params.endpoint, endpointParams);
+        return this.sendRequest<T>(Request.METHOD_DELETE, params.endpoint, endpointParams);
     }
 
     /**
@@ -110,12 +111,12 @@ export class Instagram {
      * @param params parameters for the endpoint.
      * @returns Instagram response.
      */
-    public async sendRequest(method: string, endpoint: string, params: any): Promise<any> {
+    public async sendRequest<T = any>(method: string, endpoint: string, params: any): Promise<ApiResponse<T>> {
         // create our request
         this.currentRequest = new Request(method, endpoint, params, this.graphVersion, this.accessToken);
 
         // send the request to the client for processing
-        const response = await this.client.send(this.currentRequest);
+        const response = await this.client.send(this.currentRequest) as ApiResponse<T>;
 
         // set prev and next links
         this.setPrevNextLinks(response);
@@ -130,7 +131,7 @@ export class Instagram {
      * @param customUrl the entire url for the request.
      * @returns Instagram response.
      */
-    public async sendCustomRequest(customUrl: string): Promise<any> {
+    public async sendCustomRequest<T = any>(customUrl: string): Promise<ApiResponse<T>> {
         // create our request
         this.currentRequest = new Request(Request.METHOD_GET);
 
@@ -138,7 +139,7 @@ export class Instagram {
         this.currentRequest.setUrl(this.graphVersion, customUrl);
 
         // return the response
-        const response = await this.client.send(this.currentRequest);
+        const response = await this.client.send(this.currentRequest) as ApiResponse<T>;
 
         // set prev and next links
         this.setPrevNextLinks(response);
@@ -153,7 +154,7 @@ export class Instagram {
      * @param page specific page to request.
      * @returns previous or next page data.
      */
-    public async getPage(page: string): Promise<any> {
+    public async getPage<T = any>(page: string): Promise<ApiResponse<T> | null> {
         // get the page to use
         const pageUrl = Params.NEXT === page ? this.pagingNextLink : this.pagingPreviousLink;
 
@@ -162,7 +163,7 @@ export class Instagram {
         }
 
         // return the response from the request
-        return this.sendCustomRequest(pageUrl);
+        return this.sendCustomRequest<T>(pageUrl);
     }
 
     /**
@@ -170,7 +171,7 @@ export class Instagram {
      *
      * @param response response from the api.
      */
-    public setPrevNextLinks(response: any): void {
+    public setPrevNextLinks(response: ApiResponse): void {
         // set paging next/previous links
         this.pagingNextLink = response.paging_next_link = (response[Fields.PAGING] && response[Fields.PAGING][Params.NEXT]) || '';
         this.pagingPreviousLink = response.paging_previous_link = (response[Fields.PAGING] && response[Fields.PAGING][Params.PREVIOUS]) || '';
@@ -193,7 +194,7 @@ export class Instagram {
      * @param endpoint endpoint for the request.
      * @param params specific request params.
      */
-    public calcLinkFromCursor(type: string, response: any, endpoint: string, params: any): void {
+    public calcLinkFromCursor(type: string, response: ApiResponse, endpoint: string, params: any): void {
         if (response[Fields.PAGING] && response[Fields.PAGING][Fields.CURSORS] && response[Fields.PAGING][Fields.CURSORS][type]) { // we have paging
             // set the after cursor
             params[type] = response[Fields.PAGING][Fields.CURSORS][type];
